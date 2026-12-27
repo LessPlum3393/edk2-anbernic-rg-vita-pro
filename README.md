@@ -42,10 +42,9 @@ Each installation method has its own guide:
 | Method | Status | Guide | Summary |
 | --- | --- | --- | --- |
 | One microSD card (Windows To Go) | Tested | [guides/windows-one-microsd.md](guides/windows-one-microsd.md) | One 64 GB+ microSD card holding the UEFI firmware (sectors `64..65535`), FAT32 ESP, and Windows To Go NTFS partition. |
-| Two microSD cards | Untested | [guides/windows-two-microsd.md](guides/windows-two-microsd.md) | One microSD card holds `RGVitaPro-sdcard.img`, and a second microSD card (or USB installer) holds Windows Setup or Windows To Go. |
 | Internal eMMC | Untested | [guides/windows-emmc.md](guides/windows-emmc.md) | Flash `RGVitaPro-emmc.img` via MaskROM mode and install Windows after the `firmware` partition (`p1`, sectors `64..131071`). |
 
-All three guides use the firmware image from [Build](#build) and the four test-signed ARM64 drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`) from `Windows/drivers/`, plus companion drivers from [woa-rk3576](https://github.com/gahingwoo/woa-rk3576), [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52), and [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu).
+Both guides use the firmware image from [Build](#build) and the four test-signed ARM64 drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`) from `Windows/drivers/`, plus companion drivers from [woa-rk3576](https://github.com/gahingwoo/woa-rk3576), [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52), and [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu).
 
 ## Linux (untested)
 
