@@ -133,15 +133,79 @@ New-Item -ItemType Directory -Force -Path S:\EFI\Xbox360 | Out-Null
 Copy-Item -Force tools\winpe-rgvitapro\config.ini S:\EFI\Xbox360\config.ini
 ```
 
+Safely eject the microSD card only after Step 6 below.
+
+## 6. Create a local user and skip OOBE (before booting)
+
+You cannot run `net user` from your host PC against `W:\` (host `net user` modifies your PC's accounts, not `W:\`). Instead, write `W:\Windows\Panther\unattend.xml` (must be named `unattend.xml`, not `autounattend.xml`). Windows reads it on first boot, creates your local Administrator account, skips OOBE, and logs straight into the desktop.
+
+Run this in elevated PowerShell (edit `$User` and `$Pass` first; avoid the built-in name `Administrator`; leave `$Pass = ''` for no password):
+
+```powershell
+$User = 'VitaPro'
+$Pass = ''
+
+$escUser = [System.Security.SecurityElement]::Escape($User)
+$escPass = [System.Security.SecurityElement]::Escape($Pass)
+$xml = @"
+<?xml version="1.0" encoding="utf-8"?>
+<unattend xmlns="urn:schemas-microsoft-com:unattend">
+  <settings pass="oobeSystem">
+    <component name="Microsoft-Windows-International-Core" processorArchitecture="arm64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <InputLocale>0409:00000409</InputLocale>
+      <SystemLocale>en-US</SystemLocale>
+      <UILanguage>en-US</UILanguage>
+      <UserLocale>en-US</UserLocale>
+    </component>
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="arm64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <OOBE>
+        <HideEULAPage>true</HideEULAPage>
+        <HideLocalAccountScreen>true</HideLocalAccountScreen>
+        <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>
+        <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+        <ProtectYourPC>3</ProtectYourPC>
+      </OOBE>
+      <UserAccounts>
+        <LocalAccounts>
+          <LocalAccount wcm:action="add">
+            <Name>$escUser</Name>
+            <DisplayName>$escUser</DisplayName>
+            <Group>Administrators</Group>
+            <Password>
+              <Value>$escPass</Value>
+              <PlainText>true</PlainText>
+            </Password>
+          </LocalAccount>
+        </LocalAccounts>
+      </UserAccounts>
+      <AutoLogon>
+        <Enabled>true</Enabled>
+        <LogonCount>1</LogonCount>
+        <Username>$escUser</Username>
+        <Password>
+          <Value>$escPass</Value>
+          <PlainText>true</PlainText>
+        </Password>
+      </AutoLogon>
+    </component>
+  </settings>
+</unattend>
+"@
+
+New-Item -ItemType Directory -Force -Path 'W:\Windows\Panther' | Out-Null
+[System.IO.File]::WriteAllText('W:\Windows\Panther\unattend.xml', $xml, [System.Text.UTF8Encoding]::new($false))
+```
+
 Safely eject the microSD card in Windows before unplugging it.
 
-## 6. First boot on RG Vita Pro
+## 7. First boot on RG Vita Pro
 
 1. Insert the microSD card into the TF1 slot and power on. U-Boot SPL checks TF1 before internal eMMC.
 2. Press `MENU` (`F2`) or `B` (`Escape`) on the controller to enter **UEFI Setup**.
 3. Disable **Secure Boot** (required for test-signed ARM64 drivers).
 4. Save (`R2` / `F10`, confirm Yes with `Y`) and boot Windows.
-5. During OOBE, if you have no internet yet, press `Shift+F10` (or connect USB Ethernet / Wi-Fi) and run `OOBE\BYPASSNRO` to create a local account.
+5. Windows will process `unattend.xml`, create your local Administrator account, skip OOBE, and log straight into the desktop. (Only if you skipped Step 6 and are stuck in offline OOBE, press `Shift+F10` and run `OOBE\BYPASSNRO`.)
 
 ## Safety notes
 
@@ -167,6 +231,8 @@ My setup (edit these before sending):
 - woa-rk3576 drivers dir (required): C:\path\to\woa-rk3576\drivers
 - wddm-mali-g52 driver dir (optional, or "skip"): C:\path\to\wddm-mali-g52
 - woa-rk3576-npu driver dir (optional, or "skip"): C:\path\to\woa-rk3576-npu
+- Local Windows username (not "Administrator"): <USERNAME>
+- Local Windows password (empty for no password): <PASSWORD_OR_EMPTY>
 - Temporary drive letters: ESP = S:, Windows = W: (use free letters if taken)
 
 Strict rules:
@@ -183,7 +249,8 @@ Strict rules:
    bcdedit /store S:\EFI\Microsoft\Boot\BCD /set "{default}" testsigning on
    bcdedit /store S:\EFI\Microsoft\Boot\BCD /set "{default}" nointegritychecks on
 7. Run Windows\build\install-drivers.ps1 -Target W:\, then inject woa-rk3576 (and any optional GPU/NPU dirs I provided) with dism /Image:W:\ /Add-Driver /Driver:<dir> /Recurse /ForceUnsigned. Optionally copy tools\winpe-rgvitapro\config.ini to S:\EFI\Xbox360\config.ini.
-8. Verify every command succeeds, stop immediately if anything is ambiguous, and at the end remind me to safely eject, disable Secure Boot in UEFI Setup (press MENU / F2 or B / Escape on the controller, save with R2 / F10), and use Shift+F10 -> OOBE\BYPASSNRO if offline.
+8. Before ejecting, pre-create my local Administrator user and skip OOBE by writing W:\Windows\Panther\unattend.xml (UTF-8 without BOM, processorArchitecture="arm64", oobeSystem pass, LocalAccounts + OOBE skip flags + AutoLogon) exactly as shown in Step 6 of guides/windows-one-microsd.md. Do NOT run host `net user` (that modifies my PC instead of W:\). XML-escape the username and password.
+9. Verify every command succeeds, stop immediately if anything is ambiguous, and at the end remind me to safely eject and disable Secure Boot in UEFI Setup (press MENU / F2 or B / Escape on the controller, save with R2 / F10, confirm Yes with Y).
 ```
 
 - Return to [README.md](../README.md) for controls, overclocking profiles, and status notes.
