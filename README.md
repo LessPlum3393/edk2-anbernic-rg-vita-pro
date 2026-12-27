@@ -23,7 +23,7 @@ Windows 11 Home (Build 22621, Test Mode) running on an Anbernic RG Vita Pro with
 | UEFI boot (microSD) | Works | No | Boots from `RGVitaPro-sdcard.img` with TD4310 1080x1920 panel (270 deg landscape), Setup, Boot Manager, and Shutdown option. |
 | Windows 11 23H2 ARM64 | Works | Yes | Desktop boots with test signing enabled and Secure Boot disabled; install `woa-rk3576` plus the drivers in this repo. |
 | Touchscreen | Works | Yes (Windows) | Works in UEFI via `RgVitaProTouchDxe` (no install); Windows requires `syna7500` (`Windows/drivers/syna7500`, Synaptics TD4310 RMI4 on I2C0). |
-| Controls & joysticks | Works | Yes (Windows) | Works in UEFI via `RgVitaProGamepadDxe` and `UsbXbox360Dxe` (no install); Windows requires `rgvitapad` (`Windows/drivers/rgvitapad`, Xbox 360/XInput support). |
+| Controls & joysticks | Untested | Yes (Windows) | Built into UEFI (`RgVitaProGamepadDxe`, `UsbXbox360Dxe`) and Windows (`rgvitapad` with Xbox 360/XInput support); not confirmed working here. |
 | Audio | Works | Yes (Windows) | ES8388 + AW87391 speaker amp + SAI1_M0 setup; Windows requires matching audio drivers (such as `woa-rk3576`). |
 | Wi-Fi & Bluetooth | Works | Yes (Windows) | Windows requires `rtl8852be` (`rtw89win`, PCIe0 RTL8852BE) and `rgvitabt` (Bluetooth H5 over UART6). |
 | Battery | Works | Yes (Windows) | `Battery.asl` exposes `ACPI0003` and `PNP0C0A` over `I2C6` `GenericSerialBus`; Windows needs the `I2C6` controller driver (from `woa-rk3576`) alongside inbox ACPI battery support. |
