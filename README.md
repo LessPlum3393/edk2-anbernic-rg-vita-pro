@@ -130,6 +130,10 @@ scripts/package.sh   rgvitapro   # outputs out/RGVitaPro/
 
 Serial console runs at `1500000` 8N1.
 
+## Issues
+
+Found a bug, glitch, or other problem? Open an issue at [github.com/LessPlum3393/edk2-anbernic-rg-vita-pro/issues](https://github.com/LessPlum3393/edk2-anbernic-rg-vita-pro/issues) with what happened and how to reproduce it.
+
 ## License
 
 Licensed under **BSD-2-Clause-Patent**, matching upstream `gahingwoo/edk2-rk3576`, TianoCore, and `edk2-rockchip`. Code derived from Linux, U-Boot, Rockchip, and third-party drivers retains its original license as listed in [LICENSE](LICENSE).
