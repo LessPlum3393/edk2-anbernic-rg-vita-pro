@@ -143,24 +143,6 @@ Safely eject the microSD card in Windows before unplugging it.
 4. Save (`R2` / `F10`, confirm Yes with `Y`) and boot Windows.
 5. During OOBE, if you have no internet yet, press `Shift+F10` (or connect USB Ethernet / Wi-Fi) and run `OOBE\BYPASSNRO` to create a local account.
 
-Controller buttons in UEFI (from `tools/winpe-rgvitapro/config.ini`):
-
-| Controller button | UEFI action |
-| --- | --- |
-| D-Pad | Arrow keys (move selection) |
-| `A` / `START` | Enter (select / confirm) |
-| `B` / `HOME` | Escape (back / cancel / No) |
-| `X` | Space (toggle) |
-| `Y` | `y` (Yes on save prompts) |
-| `R2` | `F10` (save changes in UEFI Setup) |
-| `L2` | Backspace |
-| `L1` / `VOLUMEUP` | Page Up |
-| `R1` / `VOLUMEDOWN` | Page Down |
-| `MENU` | `F2` (UEFI Setup) |
-| `SELECT` | `F1` (UEFI Shell) |
-| `THUMBR` | `F4` (MaskROM) |
-| `PLAY` | Toggle mouse cursor mode (D-Pad moves cursor, `A`/`R2` left click, `B`/`L2` right click, `L1`/`R1` scroll, `Y` Tab) |
-
 ## Safety notes
 
 - Never rewrite `RGVitaPro-sdcard.img` starting at LBA 0 on this card after partitioning, or you will overwrite the GPT. Always use `bs=512 skip=64 seek=64 conv=notrunc`.
