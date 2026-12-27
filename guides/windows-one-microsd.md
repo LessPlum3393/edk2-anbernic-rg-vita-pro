@@ -205,7 +205,7 @@ Safely eject the microSD card in Windows before unplugging it.
 2. Press `MENU` (`F2`) or `B` (`Escape`) on the controller to enter **UEFI Setup**.
 3. Disable **Secure Boot** (required for test-signed ARM64 drivers).
 4. Save (`R2` / `F10`, confirm Yes with `Y`) and boot Windows.
-5. Windows will process `unattend.xml`, create your local Administrator account, skip OOBE, and log straight into the desktop. (Only if you skipped Step 6 and are stuck in offline OOBE, press `Shift+F10` and run `OOBE\BYPASSNRO`.)
+5. Windows will process `unattend.xml`, create your local Administrator account, skip OOBE, and log straight into the desktop. (Only if you skipped Step 6 and are stuck in offline OOBE, connect a USB keyboard, press `Shift+F10`, and run `OOBE\BYPASSNRO`.)
 
 ## Safety notes
 
