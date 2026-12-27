@@ -16,62 +16,15 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [ -n "${MSYSTEM:-}" ] && command -v cygpath >/dev/null 2>&1; then
+    ROOT="$(cygpath -m "$ROOT")"
+fi
 DRIVER_ROOT="$ROOT/Windows/drivers"
 BUILD_ROOT="$ROOT/Windows/build"
 
-# --------------------------------------------------------------------------
-# Locate the WDK payload: the WDK headers (km, wdf/kmdf) and the ARM64
-# import libraries.  WDK_ROOT wins; otherwise the usual install locations are
-# searched, including the extracted nupkg payload.
-# --------------------------------------------------------------------------
-find_wdk() {
-    local candidate
-
-    if [ -n "${WDK_ROOT:-}" ] && [ -d "$WDK_ROOT/Include" ]; then
-        echo "$WDK_ROOT"
-        return 0
-    fi
-
-    for candidate in \
-        "/mnt/c/Program Files (x86)/Windows Kits/10" \
-        "/mnt/c/Program Files/Windows Kits/10" \
-        "$ROOT/third_party/wdk-arm64" \
-        "${HOME:-/root}/wdk-arm64" \
-        "/mnt/c/wdk-arm64"
-    do
-        [ -d "$candidate/Include" ] || continue
-        if ls "$candidate"/Include/*/km >/dev/null 2>&1; then
-            echo "$candidate"
-            return 0
-        fi
-    done
-
-    return 1
-}
-
-WDKN="$(find_wdk)" || {
-    echo "error: no WDK payload found." >&2
-    echo "       Set WDK_ROOT to a directory that has Include/<ver>/km and" >&2
-    echo "       Lib/<ver>/km/ARM64, or install the WDK." >&2
-    exit 1
-}
-
-# The Windows SDK that ships the shared headers (spb.h, reshub.h, vhf.h) and
-# the VC headers clang needs.
-SDK_ROOT="$(ls -d /mnt/c/Program\ Files\ \(x86\)/Windows\ Kits/10/Include/*/ 2>/dev/null | sort -V | tail -1)"
-SDK_ROOT="${SDK_ROOT%/}"
-if [ ! -d "$SDK_ROOT/shared" ]; then
-    echo "error: Windows SDK headers not found under $SDK_ROOT" >&2
-    exit 1
-fi
-
-VC_ROOT="${VC_ROOT:-/mnt/c/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.51.36231}"
-if [ ! -d "$VC_ROOT/include" ]; then
-    VC_ROOT="$(ls -d /mnt/c/Program\ Files\ \(x86\)/Microsoft\ Visual\ Studio/*/BuildTools/VC/Tools/MSVC/*/ 2>/dev/null | sort -V | tail -1)"
-    VC_ROOT="${VC_ROOT%/}"
-fi
-
-WDK_VER="$(ls "$WDKN/Include" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
+# Reuse shared WDK/SDK/MSVC detection (supports WSL, Git Bash, and env overrides).
+KMDF_VER="${KMDF_VER:-1.31}"
+ROOT="$ROOT" KMDF_VER="$KMDF_VER" . "$ROOT/Windows/build/wdk-env.sh"
 
 INCS=(
     -I"$WDKN/Include/$WDK_VER/km"
@@ -176,13 +129,13 @@ build_driver() {
         local win_objs=()
         local o
         for o in "${objs[@]}"; do
-            win_objs+=("$(wslpath -w "$o")")
+            win_objs+=("$(to_win_path "$o")")
         done
         "$msvc_link" /NOLOGO /DRIVER /SUBSYSTEM:NATIVE,10.00 /MACHINE:ARM64 \
             /ENTRY:FxDriverEntry /NODEFAULTLIB /RELEASE \
-            "/OUT:$(wslpath -w "$BUILD_ROOT/bin/$name/$name.sys")" \
-            "/LIBPATH:$(wslpath -w "$WDKN/Lib/$WDK_VER/km/ARM64")" \
-            "/LIBPATH:$(wslpath -w "$WDKN/Lib/wdf/kmdf/ARM64/1.31")" \
+            "/OUT:$(to_win_path "$BUILD_ROOT/bin/$name/$name.sys")" \
+            "/LIBPATH:$(to_win_path "$WDKN/Lib/$WDK_VER/km/ARM64")" \
+            "/LIBPATH:$(to_win_path "$WDKN/Lib/wdf/kmdf/ARM64/1.31")" \
             "${win_objs[@]}" \
             ntoskrnl.lib hal.lib wdmsec.lib ntstrsafe.lib vhfkm.lib \
             wdfdriverentry.lib wdfldr.lib bufferoverflowfastfailk.lib libcntpr.lib

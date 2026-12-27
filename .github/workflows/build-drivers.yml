@@ -1,0 +1,123 @@
+name: Build RG Vita Pro Windows Drivers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Windows/**"
+      - "Platform/Anbernic/Drivers/RgVitaProTouchDxe/Rmi4Core.*"
+      - ".github/workflows/build-drivers.yml"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional release tag (for example drivers-v0.1). Leave empty to only upload an artifact."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Ensure LLVM tools (clang, clang-cl, llvm-lib, lld-link)
+        shell: pwsh
+        run: |
+          $llvmBin = 'C:\Program Files\LLVM\bin'
+          if (-not (Test-Path (Join-Path $llvmBin 'clang-cl.exe'))) {
+            choco install llvm -y --no-progress
+          }
+          if (-not (Test-Path (Join-Path $llvmBin 'clang-cl.exe'))) {
+            throw "clang-cl.exe not found at $llvmBin"
+          }
+          $llvmBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Fetch WDK ARM64 NuGet package and locate SDK/MSVC
+        shell: pwsh
+        run: |
+          $wdkDir = Join-Path $env:RUNNER_TEMP 'wdk-arm64'
+          New-Item -ItemType Directory -Force -Path $wdkDir | Out-Null
+          $nupkg = Join-Path $env:RUNNER_TEMP 'Microsoft.Windows.WDK.ARM64.zip'
+          Invoke-WebRequest -Uri 'https://www.nuget.org/api/v2/package/Microsoft.Windows.WDK.ARM64' -OutFile $nupkg -UseBasicParsing
+          Expand-Archive -Path $nupkg -DestinationPath $wdkDir -Force
+
+          $wdkRoot = Join-Path $wdkDir 'c'
+          if (-not (Test-Path (Join-Path $wdkRoot 'Include'))) {
+            throw "WDK Include directory missing under $wdkRoot"
+          }
+
+          # Inf2Cat.exe may live in WDK.x64 if absent from WDK.ARM64.
+          if (-not (Get-ChildItem -Path (Join-Path $wdkRoot 'bin') -Filter 'Inf2Cat.exe' -File -Recurse -ErrorAction SilentlyContinue)) {
+            $wdkX64Dir = Join-Path $env:RUNNER_TEMP 'wdk-x64'
+            New-Item -ItemType Directory -Force -Path $wdkX64Dir | Out-Null
+            $x64Pkg = Join-Path $env:RUNNER_TEMP 'Microsoft.Windows.WDK.x64.zip'
+            Invoke-WebRequest -Uri 'https://www.nuget.org/api/v2/package/Microsoft.Windows.WDK.x64' -OutFile $x64Pkg -UseBasicParsing
+            Expand-Archive -Path $x64Pkg -DestinationPath $wdkX64Dir -Force
+            Copy-Item -Path (Join-Path $wdkX64Dir 'c\bin\*') -Destination (Join-Path $wdkRoot 'bin') -Recurse -Force
+          }
+
+          $sdkRoot = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Include' -Directory |
+            Where-Object { Test-Path (Join-Path $_.FullName 'shared') } |
+            Sort-Object Name -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $sdkRoot) { throw "Windows SDK Include directory not found" }
+
+          $vcRoot = Get-ChildItem 'C:\Program Files\Microsoft Visual Studio\*\*\VC\Tools\MSVC\*','C:\Program Files (x86)\Microsoft Visual Studio\*\*\VC\Tools\MSVC\*' -Directory -ErrorAction SilentlyContinue |
+            Where-Object { Test-Path (Join-Path $_.FullName 'include') } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $vcRoot) { throw "MSVC Tools directory not found" }
+
+          "WDK_ROOT=$wdkRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "SDK_ROOT=$sdkRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "VC_ROOT=$vcRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "WDK_ROOT=$wdkRoot"
+          Write-Host "SDK_ROOT=$sdkRoot"
+          Write-Host "VC_ROOT=$vcRoot"
+
+      - name: Build ARM64 Windows drivers
+        shell: bash
+        run: bash Windows/build/build-drivers.sh
+
+      - name: Test-sign and package drivers
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File Windows\build\package-drivers.ps1
+
+      - name: Zip packages and create checksums
+        shell: pwsh
+        run: |
+          $zip = Join-Path $PWD 'RGVitaPro-Drivers-ARM64.zip'
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path 'Windows\build\package\*' -DestinationPath $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  RGVitaPro-Drivers-ARM64.zip" | Set-Content -Path 'DRIVERS-SHA256SUMS.txt' -Encoding ascii
+          Get-Content 'DRIVERS-SHA256SUMS.txt'
+
+      - name: Upload driver artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RGVitaPro-Drivers-ARM64
+          path: |
+            RGVitaPro-Drivers-ARM64.zip
+            DRIVERS-SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release create "$RELEASE_TAG" `
+            RGVitaPro-Drivers-ARM64.zip `
+            DRIVERS-SHA256SUMS.txt `
+            --title "RG Vita Pro Windows Drivers $RELEASE_TAG" `
+            --generate-notes

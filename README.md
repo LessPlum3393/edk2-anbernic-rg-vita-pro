@@ -119,6 +119,8 @@ Open the **Actions** tab, select **Build RG Vita Pro UEFI** (`.github/workflows/
 - Leave `release_tag` empty to download `RGVitaPro-UEFI` from the workflow run artifacts (requires signing in to a GitHub account).
 - Enter a tag such as `v0.2` to create a GitHub Release with `RGVitaPro-sdcard.img`, `RGVitaPro-emmc.img`, `RGVitaPro-emmc.sfdisk`, and `SHA256SUMS.txt` (public download, no GitHub account required).
 
+For Windows ARM64 drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`), run **Build RG Vita Pro Windows Drivers** (`.github/workflows/build-drivers.yml`). It uploads `RGVitaPro-Drivers-ARM64` as an artifact (requires signing in to a GitHub account) or publishes a public Release when `release_tag` is set.
+
 ### Local (Linux / WSL)
 
 ```bash

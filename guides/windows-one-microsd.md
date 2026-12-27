@@ -148,4 +148,42 @@ Safely eject the microSD card in Windows before unplugging it.
 - Never rewrite `RGVitaPro-sdcard.img` starting at LBA 0 on this card after partitioning, or you will overwrite the GPT. Always use `bs=512 skip=64 seek=64 conv=notrunc`.
 - Never run `diskpart clean` on this card after writing the firmware, or you will erase `idbloader.img` at sector `64`.
 - Back up `S:\EFI\Microsoft\Boot\BCD` and the first 32 MiB if you plan to experiment with firmware updates.
+
+## Want an AI coding agent to do it for you?
+
+If you are lazy and want an AI agent (on Windows with elevated PowerShell + WSL/Linux) to run this guide for you, fill in the values below and paste the prompt into your agent. Double-check your disk number and size before approving any disk write.
+
+```text
+Follow guides/windows-one-microsd.md in this repo to install Windows 11 23H2 ARM64 (Windows To Go) and the Anbernic RG Vita Pro UEFI firmware onto ONE microSD card.
+
+My setup (edit these before sending):
+- Repo path: C:\path\to\edk2-anbernic-rg-vita-pro
+- Target microSD disk number (from Get-Disk): <DISK_NUMBER>
+- Expected microSD card size (safety check): <SIZE_GB> GB
+- Windows 11 23H2 ARM64 ISO path: C:\path\to\Win11_23H2_ARM64.iso
+- Windows image index (or ask me after listing install.wim): <INDEX_OR_ASK>
+- UEFI image path (RGVitaPro-sdcard.img, or "build it"): C:\path\to\RGVitaPro-sdcard.img
+- RG Vita Pro driver package dir (Windows\build\package, or "build and package it"): C:\path\to\Windows\build\package
+- woa-rk3576 drivers dir (required): C:\path\to\woa-rk3576\drivers
+- wddm-mali-g52 driver dir (optional, or "skip"): C:\path\to\wddm-mali-g52
+- woa-rk3576-npu driver dir (optional, or "skip"): C:\path\to\woa-rk3576-npu
+- Temporary drive letters: ESP = S:, Windows = W: (use free letters if taken)
+
+Strict rules:
+1. Run Get-Disk first and confirm the target disk number, bus/media type, and size match my microSD card. Never touch any other disk or my OS drive. Show me the exact disk details and ask for confirmation before running diskpart clean or dd.
+2. Verify the ISO is Windows 11 23H2 ARM64 (build 22631) or Windows 10 19041-19045 ARM64. Stop if it is Windows 11 24H2 or newer (RK3576 is Armv8.0 and will not boot 24H2+).
+3. If the UEFI image or driver package is not ready, build/package it following Step 1 of guides/windows-one-microsd.md.
+4. Partition the microSD card FIRST with GPT: EFI partition starting at offset=65536 KiB (64 MiB, sector 131072), size 260 MiB, FAT32 ("SYSTEM"); 16 MiB MSR; primary NTFS ("Windows") for the rest.
+5. Write RGVitaPro-sdcard.img starting at sector 64 using:
+   dd if=<UEFI_IMG> of=/dev/sdX bs=512 skip=64 seek=64 conv=notrunc status=progress && sync
+   Never write to LBA 0 after partitioning and never run diskpart clean after writing the firmware. Confirm the GPT and drive letters still work afterwards (sgdisk -v /dev/sdX).
+6. Apply install.wim (or install.esd) to W:\ with dism /Apply-Image, run:
+   bcdboot W:\Windows /s S: /f UEFI
+   and enable Test Mode on S:\EFI\Microsoft\Boot\BCD with "{default}" quoted in PowerShell:
+   bcdedit /store S:\EFI\Microsoft\Boot\BCD /set "{default}" testsigning on
+   bcdedit /store S:\EFI\Microsoft\Boot\BCD /set "{default}" nointegritychecks on
+7. Run Windows\build\install-drivers.ps1 -Target W:\, then inject woa-rk3576 (and any optional GPU/NPU dirs I provided) with dism /Image:W:\ /Add-Driver /Driver:<dir> /Recurse /ForceUnsigned. Optionally copy tools\winpe-rgvitapro\config.ini to S:\EFI\Xbox360\config.ini.
+8. Verify every command succeeds, stop immediately if anything is ambiguous, and at the end remind me to safely eject, disable Secure Boot in UEFI Setup (MENU / F2, save with R2 / F10), and use Shift+F10 -> OOBE\BYPASSNRO if offline.
+```
+
 - Return to [README.md](../README.md) for controls, overclocking profiles, and status notes.

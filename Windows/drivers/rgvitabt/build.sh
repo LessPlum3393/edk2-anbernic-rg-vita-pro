@@ -18,7 +18,13 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -n "${MSYSTEM:-}" ] && command -v cygpath >/dev/null 2>&1; then
+    HERE="$(cygpath -m "$HERE")"
+fi
 ROOT="$(cd "$HERE/../../.." && pwd)"
+if [ -n "${MSYSTEM:-}" ] && command -v cygpath >/dev/null 2>&1; then
+    ROOT="$(cygpath -m "$ROOT")"
+fi
 SRC="$HERE/src"
 BUILD_ROOT="$ROOT/Windows/build"
 OUT="$BUILD_ROOT/bin/rgvitabt"

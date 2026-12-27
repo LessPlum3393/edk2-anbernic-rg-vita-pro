@@ -31,7 +31,13 @@ set -euo pipefail
 unset CPATH C_INCLUDE_PATH CPLUS_INCLUDE_PATH || true
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -n "${MSYSTEM:-}" ] && command -v cygpath >/dev/null 2>&1; then
+    HERE="$(cygpath -m "$HERE")"
+fi
 ROOT="$(cd "$HERE/../../.." && pwd)"
+if [ -n "${MSYSTEM:-}" ] && command -v cygpath >/dev/null 2>&1; then
+    ROOT="$(cygpath -m "$ROOT")"
+fi
 BUILD_ROOT="$ROOT/Windows/build"
 OUT="$BUILD_ROOT/bin/rtl8852be"
 OBJ="$BUILD_ROOT/obj/rtl8852be"
