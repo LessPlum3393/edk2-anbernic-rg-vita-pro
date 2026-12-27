@@ -138,7 +138,7 @@ Safely eject the microSD card in Windows before unplugging it.
 ## 6. First boot on RG Vita Pro
 
 1. Insert the microSD card into the TF1 slot and power on. U-Boot SPL checks TF1 before internal eMMC.
-2. Press `MENU` (`F2`) or tap with two fingers to enter **UEFI Setup**.
+2. Press `MENU` (`F2`) or `B` (`Escape`) on the controller to enter **UEFI Setup**.
 3. Disable **Secure Boot** (required for test-signed ARM64 drivers).
 4. Save (`R2` / `F10`) and boot Windows.
 5. During OOBE, if you have no internet yet, press `Shift+F10` (or connect USB Ethernet / Wi-Fi) and run `OOBE\BYPASSNRO` to create a local account.
@@ -183,7 +183,7 @@ Strict rules:
    bcdedit /store S:\EFI\Microsoft\Boot\BCD /set "{default}" testsigning on
    bcdedit /store S:\EFI\Microsoft\Boot\BCD /set "{default}" nointegritychecks on
 7. Run Windows\build\install-drivers.ps1 -Target W:\, then inject woa-rk3576 (and any optional GPU/NPU dirs I provided) with dism /Image:W:\ /Add-Driver /Driver:<dir> /Recurse /ForceUnsigned. Optionally copy tools\winpe-rgvitapro\config.ini to S:\EFI\Xbox360\config.ini.
-8. Verify every command succeeds, stop immediately if anything is ambiguous, and at the end remind me to safely eject, disable Secure Boot in UEFI Setup (MENU / F2, save with R2 / F10), and use Shift+F10 -> OOBE\BYPASSNRO if offline.
+8. Verify every command succeeds, stop immediately if anything is ambiguous, and at the end remind me to safely eject, disable Secure Boot in UEFI Setup (press MENU / F2 or B / Escape on the controller, save with R2 / F10), and use Shift+F10 -> OOBE\BYPASSNRO if offline.
 ```
 
 - Return to [README.md](../README.md) for controls, overclocking profiles, and status notes.

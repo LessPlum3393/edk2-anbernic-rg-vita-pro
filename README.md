@@ -65,7 +65,7 @@ Linux has not been tested on the Anbernic RG Vita Pro in this repository. The fi
 - `SELECT`: `F1` (UEFI Shell); `MENU`: `F2` (UEFI Setup); `THUMBR`: `F4` (MaskROM)
 - `L1` / `VOLUMEUP`: Page Up; `R1` / `VOLUMEDOWN`: Page Down; `L2`: Backspace; `R2`: `F10` (Save)
 - `PLAY`: toggle mouse cursor mode (D-Pad moves cursor, `A`/`R2` left click, `B`/`L2` right click, `L1`/`R1` scroll, `Y` Tab)
-- Touchscreen: tap = Enter, swipe = arrows, two-finger tap = Escape
+- Touchscreen: tap = Enter, swipe = arrows (use `MENU` (`F2`) or `B` / `HOME` (`Escape`) on the controller to enter UEFI Setup)
 
 Copy `tools/winpe-rgvitapro/config.ini` to `\EFI\Xbox360\config.ini` on your ESP to customize mappings.
 
