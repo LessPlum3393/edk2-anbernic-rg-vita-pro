@@ -116,8 +116,8 @@ Three concrete things to check (this could be UEFI, the Windows driver, or both)
 
 Open the **Actions** tab, select **Build RG Vita Pro UEFI** (`.github/workflows/build-rgvitapro.yml`), and click **Run workflow**.
 
-- Leave `release_tag` empty to download `RGVitaPro-UEFI` from the workflow run artifacts.
-- Enter a tag such as `v0.2` to create a GitHub Release with `RGVitaPro-sdcard.img`, `RGVitaPro-emmc.img`, `RGVitaPro-emmc.sfdisk`, and `SHA256SUMS.txt`.
+- Leave `release_tag` empty to download `RGVitaPro-UEFI` from the workflow run artifacts (requires signing in to a GitHub account).
+- Enter a tag such as `v0.2` to create a GitHub Release with `RGVitaPro-sdcard.img`, `RGVitaPro-emmc.img`, `RGVitaPro-emmc.sfdisk`, and `SHA256SUMS.txt` (public download, no GitHub account required).
 
 ### Local (Linux / WSL)
 
