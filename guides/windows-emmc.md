@@ -1,6 +1,6 @@
 # Install Windows 11 23H2 ARM64: Internal eMMC
 
-Status: **Untested** on Anbernic RG Vita Pro. This guide has not been run on hardware in this repository.
+Status: **Untested** on the Anbernic RG Vita Pro. Try this guide yourself at your own risk. If it works, please open a GitHub issue at [edk2-anbernic-rg-vita-pro/issues](https://github.com/LessPlum3393/edk2-anbernic-rg-vita-pro/issues) with your steps and results so this guide can be updated.
 
 This method flashes `RGVitaPro-emmc.img` directly to internal eMMC via Rockchip MaskROM mode, then installs Windows 11 23H2 ARM64 into the space after the firmware partition.
 
