@@ -83,6 +83,9 @@ jobs:
 
       - name: Build ARM64 Windows drivers
         shell: bash
+        env:
+          MSYS_NO_PATHCONV: "1"
+          MSYS2_ARG_CONV_EXCL: "*"
         run: bash Windows/build/build-drivers.sh
 
       - name: Test-sign and package drivers
