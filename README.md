@@ -27,6 +27,9 @@ Windows 11 Home (Build 22621, Test Mode) running on an Anbernic RG Vita Pro with
 | Audio | Works | Yes (Windows) | ES8388 + AW87391 speaker amp + SAI1_M0 setup; Windows requires matching audio drivers (such as `woa-rk3576`). |
 | Wi-Fi & Bluetooth | Works | Yes (Windows) | Windows requires `rtl8852be` (`rtw89win`, PCIe0 RTL8852BE) and `rgvitabt` (Bluetooth H5 over UART6). |
 | Battery | Works | Yes (Windows) | `Battery.asl` exposes `ACPI0003` and `PNP0C0A` over `I2C6` `GenericSerialBus`; Windows needs the `I2C6` controller driver (from `woa-rk3576`) alongside inbox ACPI battery support. |
+| CPU | Works | No | RK3576 (4x Cortex-A53 + 4x Cortex-A72, 8 cores); verified in Windows Task Manager and CPU-Z (screenshot above). |
+| GPU | Works | Yes (Windows) | Mali-G52 (`wddm-mali-g52`); reports `Rockchip RK3576 Mali-G52 (WDDM)` at `702.00 MHz` in CPU-Z. |
+| NPU | Untested | Yes (Windows) | RK3576 NPU (`woa-rk3576-npu` driver available upstream; not tested on hardware here). |
 | CPU overclocking | Works | No | Configured in UEFI; verified up to `OC MAX+` (`1050 mV`, measured `2539 MHz` on A53 via Windows Event ID 55) with 120 C `TSHUT` armed (`TSADC_CRU_EN=0x3F`). |
 | GPU overclocking | Not working / unverified | No (UEFI) / Yes (Windows GPU) | Increasing GPU OC in UEFI did not increase reported frequency on device (CPU-Z reports `702.00 MHz` in the screenshot above). See [Why GPU overclock may not raise frequency](#why-gpu-overclock-may-not-raise-frequency). |
 | Windows 11 24H2+ | Does not work | No | RK3576 is Armv8.0 and lacks Armv8.1 LSE atomics, so installing drivers will not make it boot. |
@@ -126,15 +129,6 @@ scripts/package.sh   rgvitapro   # outputs out/RGVitaPro/
 ```
 
 Serial console runs at `1500000` 8N1.
-
-## Upstream and related projects
-
-| Repository | Required? | Description |
-| --- | --- | --- |
-| [gahingwoo/edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | No | Upstream EDK2 RK3576 codebase these files are based on (not needed separately to install). |
-| [woa-rk3576](https://github.com/gahingwoo/woa-rk3576) | Yes (Windows) | Core Windows SoC/platform drivers (I2C, SDHCI, audio, and more) plus WinPE install files. |
-| [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52) | No (recommended on Windows) | Windows GPU and display driver for Mali-G52 acceleration. |
-| [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu) | No | Optional Windows NPU driver. |
 
 ## License
 
