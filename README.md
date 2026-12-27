@@ -21,8 +21,8 @@ Windows 11 Home (Build 22621, Test Mode) running on an Anbernic RG Vita Pro with
 | Area | Status | Notes |
 | --- | --- | --- |
 | UEFI boot (microSD) | Works | Boots from `RGVitaPro-sdcard.img` with TD4310 1080x1920 panel (270 deg landscape), Setup, Boot Manager, and Shutdown option. |
-| ANBERNIC boot logo | Built, not yet flashed | `Platform/Anbernic/Drivers/LogoDxe/Logo.bmp` (640x96 24-bit RGB on black) replaces the pixel logo; rebuilt cleanly. |
-| About page link | Built, not yet flashed | Points to `https://github.com/LessPlum3393/edk2-anbernic-rg-vita-pro` (`en-US` and `zh-Hans`). |
+| ANBERNIC boot logo | Works | `Platform/Anbernic/Drivers/LogoDxe/Logo.bmp` (640x96 24-bit RGB on black) replaces the pixel logo. |
+| About page link | Works | Points to `https://github.com/LessPlum3393/edk2-anbernic-rg-vita-pro` (`en-US` and `zh-Hans`). |
 | Windows 11 23H2 ARM64 | Works | Desktop boots with test signing enabled and Secure Boot disabled. |
 | Touchscreen | Works | UEFI (`RgVitaProTouchDxe`) and Windows (`syna7500`, Synaptics TD4310 RMI4 on I2C0). |
 | Controls & joysticks | Works | UEFI (`RgVitaProGamepadDxe`, `UsbXbox360Dxe`) and Windows (`rgvitapad` with Xbox 360/XInput support). |
@@ -41,6 +41,14 @@ Windows 11 Home (Build 22621, Test Mode) running on an Anbernic RG Vita Pro with
 | Linux (Device Tree / Armbian) | Untested | Mainline DTS and one-shot `Armbian (U-Boot)` support are included in the firmware build, but Linux has not been tested on an Anbernic RG Vita Pro here. See [Linux (untested)](#linux-untested). |
 
 ## How to install Windows 11 23H2 ARM64 on RG Vita Pro
+
+### Installation methods
+
+| Method | Status | Summary |
+| --- | --- | --- |
+| One microSD card (Windows To Go) | Tested | Flash `RGVitaPro-sdcard.img` to a single microSD card (64 GB or larger), leave the UEFI region intact (LBA 64..32 MiB), and place the Windows ESP and NTFS Windows To Go partition after it on the same card. |
+| Two microSD cards | Untested | Keep `RGVitaPro-sdcard.img` on one microSD card and run the Windows installer or Windows installation from a second microSD card (for example via a USB card reader). |
+| Internal eMMC | Untested | Flash `RGVitaPro-emmc.img` to eMMC via MaskROM mode and install Windows 11 23H2 ARM64 to internal storage. |
 
 ### Requirements
 
@@ -97,11 +105,15 @@ On Linux or WSL, `tools/winpe-rgvitapro/inject-winpe-touch.sh` stages the same f
 
 ### Step 4: Boot, disable Secure Boot, and install
 
-1. Insert the UEFI microSD card (if not flashed to eMMC) and the Windows USB installer.
+For the tested one microSD card (Windows To Go) method, deploy the Windows 11 23H2 ARM64 `install.wim` to an NTFS partition placed after the UEFI region on the same microSD card (do not overwrite LBA 64..32 MiB), add UEFI boot files to its FAT32 ESP with `bcdboot`, run Step 5 offline against that Windows partition (`-Target W:\`), then insert the card, enter UEFI Setup (`MENU` / `F2` or two-finger tap), disable Secure Boot, save (`R2` / `F10`), and boot Windows.
+
+For the untested two microSD cards or internal eMMC methods:
+
+1. Insert the UEFI microSD card (two-card method) or use eMMC (internal eMMC method), and connect the Windows USB installer or second microSD card.
 2. Power on the RG Vita Pro and press `MENU` (`F2`) or tap with two fingers to enter **UEFI Setup**.
 3. **Disable Secure Boot** (required for test-signed ARM64 drivers).
-4. Save (`R2` / `F10`) and boot the USB installer via **Boot Manager**.
-5. Install Windows 11 23H2 ARM64 to your target partition (either internal storage or a Windows To Go NTFS partition placed after the UEFI region on the microSD card). Do not overwrite LBA 64..32 MiB on a UEFI microSD card.
+4. Save (`R2` / `F10`) and boot the installer via **Boot Manager**.
+5. Install Windows 11 23H2 ARM64 to the second microSD card or internal eMMC storage.
 
 ### Step 5: Install drivers offline or on first boot
 
