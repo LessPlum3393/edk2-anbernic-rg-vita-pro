@@ -23,9 +23,11 @@ This method puts the UEFI firmware, the Windows EFI System Partition (ESP), and 
 
 Because sectors `0..63` are zeroed in `RGVitaPro-sdcard.img`, writing the raw image at LBA 0 wipes any existing GPT. Conversely, running `diskpart clean` zeros the first 1 MiB and wipes `idbloader.img` at sector `64`. Create the GPT and partitions first, then write `RGVitaPro-sdcard.img` starting at sector `64` (`skip=64 seek=64`).
 
-## 1. Build the firmware and drivers
+## 1. Build or download the firmware and drivers
 
-In WSL or Linux, build the SPL, EDK2 firmware, and packaged image:
+Instead of building the UEFI firmware yourself, you can download the `RGVitaPro-UEFI` artifact from a successful **Build RG Vita Pro UEFI** run in the [GitHub Actions](https://github.com/LessPlum3393/edk2-anbernic-rg-vita-pro/actions) tab (GitHub requires an account to download Actions artifacts). Place `RGVitaPro-sdcard.img` in `out/RGVitaPro/` and skip the firmware build commands below.
+
+To build from source in WSL or Linux:
 
 ```bash
 scripts/setup-host.sh

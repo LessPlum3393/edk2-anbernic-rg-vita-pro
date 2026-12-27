@@ -45,9 +45,9 @@ Each installation method has its own guide:
 | Method | Status | Guide | Summary |
 | --- | --- | --- | --- |
 | One microSD card (Windows To Go) | Tested | [guides/windows-one-microsd.md](guides/windows-one-microsd.md) | One 64 GB+ microSD card holding the UEFI firmware (sectors `64..65535`), FAT32 ESP, and Windows To Go NTFS partition. |
-| Internal eMMC | Untested | [guides/windows-emmc.md](guides/windows-emmc.md) | Flash `RGVitaPro-emmc.img` via MaskROM mode and install Windows after the `firmware` partition (`p1`, sectors `64..131071`). Test it yourself; if it works, open an issue with your steps. |
+| Internal eMMC | Untested | None yet | Untested. Try it yourself at your own risk. If it works, [open an issue](https://github.com/LessPlum3393/edk2-anbernic-rg-vita-pro/issues) with your steps for installing Windows on internal eMMC. |
 
-Both guides use the firmware image from [Build](#build) and the four test-signed ARM64 drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`) from `Windows/drivers/`, plus companion drivers from [woa-rk3576](https://github.com/gahingwoo/woa-rk3576), [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52), and [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu).
+The guide uses the firmware image from [Build](#build) (or download `RGVitaPro-UEFI` from [GitHub Actions](https://github.com/LessPlum3393/edk2-anbernic-rg-vita-pro/actions); requires a GitHub account) and the four test-signed ARM64 drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`) from `Windows/drivers/`, plus companion drivers from [woa-rk3576](https://github.com/gahingwoo/woa-rk3576), [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52), and [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu).
 
 ## Linux (untested)
 
