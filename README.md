@@ -18,107 +18,34 @@ Windows 11 Home (Build 22621, Test Mode) running on an Anbernic RG Vita Pro with
 
 ## What works and what does not
 
-| Area | Status | Notes |
-| --- | --- | --- |
-| UEFI boot (microSD) | Works | Boots from `RGVitaPro-sdcard.img` with TD4310 1080x1920 panel (270 deg landscape), Setup, Boot Manager, and Shutdown option. |
-| ANBERNIC boot logo | Works | `Platform/Anbernic/Drivers/LogoDxe/Logo.bmp` (640x96 24-bit RGB on black) replaces the pixel logo. |
-| About page link | Works | Points to `https://github.com/LessPlum3393/edk2-anbernic-rg-vita-pro` (`en-US` and `zh-Hans`). |
-| Windows 11 23H2 ARM64 | Works | Desktop boots with test signing enabled and Secure Boot disabled. |
-| Touchscreen | Works | UEFI (`RgVitaProTouchDxe`) and Windows (`syna7500`, Synaptics TD4310 RMI4 on I2C0). |
-| Controls & joysticks | Works | UEFI (`RgVitaProGamepadDxe`, `UsbXbox360Dxe`) and Windows (`rgvitapad` with Xbox 360/XInput support). |
-| Audio | Works | ES8388 + AW87391 speaker amp + SAI1_M0 setup. |
-| Wi-Fi & Bluetooth | Works | `rtl8852be` (`rtw89win`, PCIe0 RTL8852BE) and `rgvitabt` (Bluetooth H5 over UART6). |
-| Battery | Works | Battery ACPI reporting (`Battery.asl`). |
-| CPU overclocking | Works | Verified up to `OC MAX+` (`1050 mV`, measured `2539 MHz` on A53 via Windows Event ID 55) with 120 C `TSHUT` armed (`TSADC_CRU_EN=0x3F`). |
-| GPU overclocking | Not working / unverified | Increasing GPU OC in UEFI did not increase reported frequency on device (CPU-Z reports `702.00 MHz` in the screenshot above). See [Why GPU overclock may not raise frequency](#why-gpu-overclock-may-not-raise-frequency). |
-| Windows 11 24H2+ | Does not work | RK3576 is Armv8.0 and lacks Armv8.1 LSE atomics. |
-| eMMC flash | Untested here | Testing in this repo focused on microSD + Windows 11 23H2 ARM64. |
-| Linux (Device Tree / Armbian) | Untested | Mainline DTS and one-shot `Armbian (U-Boot)` support are included in the firmware build, but Linux has not been tested on an Anbernic RG Vita Pro here. See [Linux (untested)](#linux-untested). |
+| Area | Status | Driver required? | Description |
+| --- | --- | --- | --- |
+| UEFI boot (microSD) | Works | No | Boots from `RGVitaPro-sdcard.img` with TD4310 1080x1920 panel (270 deg landscape), Setup, Boot Manager, and Shutdown option. |
+| Windows 11 23H2 ARM64 | Works | Yes | Desktop boots with test signing enabled and Secure Boot disabled; install `woa-rk3576` plus the drivers in this repo. |
+| Touchscreen | Works | Yes (Windows) | Works in UEFI via `RgVitaProTouchDxe` (no install); Windows requires `syna7500` (`Windows/drivers/syna7500`, Synaptics TD4310 RMI4 on I2C0). |
+| Controls & joysticks | Works | Yes (Windows) | Works in UEFI via `RgVitaProGamepadDxe` and `UsbXbox360Dxe` (no install); Windows requires `rgvitapad` (`Windows/drivers/rgvitapad`, Xbox 360/XInput support). |
+| Audio | Works | Yes (Windows) | ES8388 + AW87391 speaker amp + SAI1_M0 setup; Windows requires matching audio drivers (such as `woa-rk3576`). |
+| Wi-Fi & Bluetooth | Works | Yes (Windows) | Windows requires `rtl8852be` (`rtw89win`, PCIe0 RTL8852BE) and `rgvitabt` (Bluetooth H5 over UART6). |
+| Battery | Works | Yes (Windows) | `Battery.asl` exposes `ACPI0003` and `PNP0C0A` over `I2C6` `GenericSerialBus`; Windows needs the `I2C6` controller driver (from `woa-rk3576`) alongside inbox ACPI battery support. |
+| CPU overclocking | Works | No | Configured in UEFI; verified up to `OC MAX+` (`1050 mV`, measured `2539 MHz` on A53 via Windows Event ID 55) with 120 C `TSHUT` armed (`TSADC_CRU_EN=0x3F`). |
+| GPU overclocking | Not working / unverified | No (UEFI) / Yes (Windows GPU) | Increasing GPU OC in UEFI did not increase reported frequency on device (CPU-Z reports `702.00 MHz` in the screenshot above). See [Why GPU overclock may not raise frequency](#why-gpu-overclock-may-not-raise-frequency). |
+| Windows 11 24H2+ | Does not work | No | RK3576 is Armv8.0 and lacks Armv8.1 LSE atomics, so installing drivers will not make it boot. |
+| eMMC flash | Untested here | No | Firmware image flash only; testing in this repo focused on microSD + Windows 11 23H2 ARM64. |
+| Linux (Device Tree / Armbian) | Untested | Unknown | Not tested here; driver needs depend on the Linux kernel/distro (see [Linux (untested)](#linux-untested)). |
 
 ## How to install Windows 11 23H2 ARM64 on RG Vita Pro
 
-### Installation methods
+Use Windows 11 23H2 ARM64 (or Windows 10 19041 to 19045 ARM64). Do not use Windows 11 24H2 or newer, because RK3576 is Armv8.0 and lacks Armv8.1 LSE atomics.
 
-| Method | Status | Summary |
-| --- | --- | --- |
-| One microSD card (Windows To Go) | Tested | Flash `RGVitaPro-sdcard.img` to a single microSD card (64 GB or larger), leave the UEFI region intact (LBA 64..32 MiB), and place the Windows ESP and NTFS Windows To Go partition after it on the same card. |
-| Two microSD cards | Untested | Keep `RGVitaPro-sdcard.img` on one microSD card and run the Windows installer or Windows installation from a second microSD card (for example via a USB card reader). |
-| Internal eMMC | Untested | Flash `RGVitaPro-emmc.img` to eMMC via MaskROM mode and install Windows 11 23H2 ARM64 to internal storage. |
+Each installation method has its own guide:
 
-### Requirements
+| Method | Status | Guide | Summary |
+| --- | --- | --- | --- |
+| One microSD card (Windows To Go) | Tested | [guides/windows-one-microsd.md](guides/windows-one-microsd.md) | One 64 GB+ microSD card holding the UEFI firmware (sectors `64..65535`), FAT32 ESP, and Windows To Go NTFS partition. |
+| Two microSD cards | Untested | [guides/windows-two-microsd.md](guides/windows-two-microsd.md) | One microSD card holds `RGVitaPro-sdcard.img`, and a second microSD card (or USB installer) holds Windows Setup or Windows To Go. |
+| Internal eMMC | Untested | [guides/windows-emmc.md](guides/windows-emmc.md) | Flash `RGVitaPro-emmc.img` via MaskROM mode and install Windows after the `firmware` partition (`p1`, sectors `64..131071`). |
 
-- A Windows 11 23H2 ARM64 ISO (or Windows 10 19041 to 19045 ARM64). Do **not** use Windows 11 24H2 or newer (Armv8.1 required).
-- A fast microSD card (64 GB or larger) or MaskROM USB-C flashing setup.
-- A PC running Windows (for `dism` and driver packaging/signing) and optionally WSL (to build UEFI and drivers from source).
-- Drivers from this repo (`Windows/drivers/`) plus companion drivers from [woa-rk3576](https://github.com/gahingwoo/woa-rk3576), [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52), and [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu).
-
-### Step 1: Flash the UEFI image
-
-Build `RGVitaPro-sdcard.img` (or `RGVitaPro-emmc.img`) following [Build](#build) below.
-
-- **Non-destructive microSD test:** write `out/RGVitaPro/RGVitaPro-sdcard.img` to a microSD card starting at LBA 0 (keep a backup if writing over an existing card). The U-Boot SPL checks TF1 microSD before internal eMMC.
-- **Internal eMMC (optional):** enter MaskROM mode and flash with `rkdeveloptool`:
-  ```bash
-  rkdeveloptool db rk3576_spl_loader.bin
-  rkdeveloptool wl 0 out/RGVitaPro/RGVitaPro-emmc.img
-  rkdeveloptool rd
-  ```
-
-### Step 2: Build and package the ARM64 drivers in this repo
-
-In WSL (with WDK headers/libs reachable via `WDK_ROOT` or `third_party/wdk-arm64`):
-
-```bash
-bash Windows/build/build-drivers.sh
-```
-
-On Windows, test-sign and package the four drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File Windows\build\package-drivers.ps1
-```
-
-Realtek Wi-Fi/BT firmware binaries are not stored in this repo; `package-drivers.ps1` downloads them and verifies their SHA256.
-
-### Step 3: Prepare the Windows 11 23H2 ARM64 installer (touch + gamepad)
-
-Create a standard Windows 11 23H2 ARM64 USB installer, then run from an elevated PowerShell prompt to inject `woa-rk3576`, touch, and gamepad drivers into `boot.wim` index 2 along with `autounattend.xml`:
-
-```powershell
-.\tools\winpe-rgvitapro\inject-winpe-touch.ps1 `
-  -UsbDrive E: `
-  -WoaDriversDir C:\path\to\woa-rk3576\drivers `
-  -TouchDriverDir C:\path\to\Windows\build\package\syna7500 `
-  -GamepadDriverDir C:\path\to\Windows\build\package\rgvitapad `
-  -SignerCert C:\path\to\Windows\build\package\signer.cer `
-  -ApplyAutoUnattend
-```
-
-On Linux or WSL, `tools/winpe-rgvitapro/inject-winpe-touch.sh` stages the same files under `\drivers` on the installer media (it does not run DISM against `boot.wim`, so touch in WinPE still needs the PowerShell step).
-
-`autounattend.xml` bypasses TPM/Secure Boot/RAM checks, adds `BypassNRO` for offline OOBE, trusts `rgvitapro-signer.cer`, and turns on `testsigning` and `nointegritychecks`.
-
-### Step 4: Boot, disable Secure Boot, and install
-
-For the tested one microSD card (Windows To Go) method, deploy the Windows 11 23H2 ARM64 `install.wim` to an NTFS partition placed after the UEFI region on the same microSD card (do not overwrite LBA 64..32 MiB), add UEFI boot files to its FAT32 ESP with `bcdboot`, run Step 5 offline against that Windows partition (`-Target W:\`), then insert the card, enter UEFI Setup (`MENU` / `F2` or two-finger tap), disable Secure Boot, save (`R2` / `F10`), and boot Windows.
-
-For the untested two microSD cards or internal eMMC methods:
-
-1. Insert the UEFI microSD card (two-card method) or use eMMC (internal eMMC method), and connect the Windows USB installer or second microSD card.
-2. Power on the RG Vita Pro and press `MENU` (`F2`) or tap with two fingers to enter **UEFI Setup**.
-3. **Disable Secure Boot** (required for test-signed ARM64 drivers).
-4. Save (`R2` / `F10`) and boot the installer via **Boot Manager**.
-5. Install Windows 11 23H2 ARM64 to the second microSD card or internal eMMC storage.
-
-### Step 5: Install drivers offline or on first boot
-
-From an elevated PowerShell prompt on the device (or pass `-Target W:\` to install into an offline mounted Windows partition):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File Windows\build\install-drivers.ps1 -Target W:\
-```
-
-Install `wddm-mali-g52` and `woa-rk3576-npu` from their upstream repositories as well if you want GPU and NPU acceleration.
+All three guides use the firmware image from [Build](#build) and the four test-signed ARM64 drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`) from `Windows/drivers/`, plus companion drivers from [woa-rk3576](https://github.com/gahingwoo/woa-rk3576), [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52), and [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu).
 
 ## Linux (untested)
 
@@ -183,24 +110,32 @@ Three concrete things to check (this could be UEFI, the Windows driver, or both)
 
 ## Build
 
-Firmware (Linux / WSL):
+### GitHub Actions (easiest)
+
+Open the **Actions** tab, select **Build RG Vita Pro UEFI** (`.github/workflows/build-rgvitapro.yml`), and click **Run workflow**.
+
+- Leave `release_tag` empty to download `RGVitaPro-UEFI` from the workflow run artifacts.
+- Enter a tag such as `v0.2` to create a GitHub Release with `RGVitaPro-sdcard.img`, `RGVitaPro-emmc.img`, `RGVitaPro-emmc.sfdisk`, and `SHA256SUMS.txt`.
+
+### Local (Linux / WSL)
 
 ```bash
 scripts/setup-host.sh
-scripts/build.sh   rgvitapro   # also supports cm5io, rock4d, tspi3m
-scripts/package.sh rgvitapro   # outputs out/RGVitaPro/
+scripts/build-spl.sh rgvitapro
+scripts/build.sh     rgvitapro
+scripts/package.sh   rgvitapro   # outputs out/RGVitaPro/
 ```
 
 Serial console runs at `1500000` 8N1.
 
 ## Upstream and related projects
 
-| Repository | Purpose |
-| --- | --- |
-| [gahingwoo/edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | Upstream EDK2 RK3576 codebase these files are based on |
-| [woa-rk3576](https://github.com/gahingwoo/woa-rk3576) | Windows drivers and WinPE install image |
-| [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52) | Windows GPU and display driver for Mali-G52 |
-| [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu) | Windows NPU driver |
+| Repository | Required? | Description |
+| --- | --- | --- |
+| [gahingwoo/edk2-rk3576](https://github.com/gahingwoo/edk2-rk3576) | No | Upstream EDK2 RK3576 codebase these files are based on (not needed separately to install). |
+| [woa-rk3576](https://github.com/gahingwoo/woa-rk3576) | Yes (Windows) | Core Windows SoC/platform drivers (I2C, SDHCI, audio, and more) plus WinPE install files. |
+| [wddm-mali-g52](https://github.com/gahingwoo/wddm-mali-g52) | No (recommended on Windows) | Windows GPU and display driver for Mali-G52 acceleration. |
+| [woa-rk3576-npu](https://github.com/gahingwoo/woa-rk3576-npu) | No | Optional Windows NPU driver. |
 
 ## License
 
