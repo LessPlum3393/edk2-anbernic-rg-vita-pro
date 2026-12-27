@@ -32,11 +32,6 @@ Windows 11 Home (Build 22621, Test Mode) running on an Anbernic RG Vita Pro with
 | CPU overclocking | Works | Verified up to `OC MAX+` (`1050 mV`, measured `2539 MHz` on A53 via Windows Event ID 55) with 120 C `TSHUT` armed (`TSADC_CRU_EN=0x3F`). |
 | GPU overclocking | Not working / unverified | Increasing GPU OC in UEFI did not increase reported frequency on device (CPU-Z reports `702.00 MHz` in the screenshot above). See [Why GPU overclock may not raise frequency](#why-gpu-overclock-may-not-raise-frequency). |
 | Windows 11 24H2+ | Does not work | RK3576 is Armv8.0 and lacks Armv8.1 LSE atomics. |
-| Secure Boot with unsigned/test-signed drivers | Does not work | Must be disabled in UEFI Setup with Test Mode enabled in Windows. |
-| Windows CPU DVFS | Does not work | CPU runs at fixed voltage and clock all session, idle included. |
-| Active cooling / fan | Hardware absent | RG Vita Pro uses passive cooling only; only 120 C hardware `TSHUT` protects the chip in PVTPLL modes. |
-| UEFI `PMCCNTR_EL0` meter | Reads `0` | Returns `0` at EL2 (`el=0x8 mdcr2=0x6`); use Windows Event ID 55 for A53 clock readout. |
-| CPU 2.8 to 3.0 GHz / GPU 1.3 GHz | Not safely possible | RK3576 datasheet absolute maximum is `1.10 V`; A53 plateaued at `2539 MHz` (`OC MAX+`) and `2561 MHz` (`0x13`) at `1050 mV`. |
 | eMMC flash | Untested here | Testing in this repo focused on microSD + Windows 11 23H2 ARM64. |
 | Linux (Device Tree / Armbian) | Untested | Mainline DTS and one-shot `Armbian (U-Boot)` support are included in the firmware build, but Linux has not been tested on an Anbernic RG Vita Pro here. See [Linux (untested)](#linux-untested). |
 
