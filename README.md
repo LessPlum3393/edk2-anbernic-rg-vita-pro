@@ -123,11 +123,25 @@ For Windows ARM64 drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`), ru
 
 ### Local (Linux / WSL)
 
+Firmware:
+
 ```bash
 scripts/setup-host.sh
 scripts/build-spl.sh rgvitapro
 scripts/build.sh     rgvitapro
 scripts/package.sh   rgvitapro   # outputs out/RGVitaPro/
+```
+
+Windows ARM64 drivers (`syna7500`, `rgvitapad`, `rtl8852be`, `rgvitabt`):
+
+```bash
+# In WSL (with WDK_ROOT or third_party/wdk-arm64) or Git Bash:
+bash Windows/build/build-drivers.sh
+```
+
+```powershell
+# On Windows, test-sign and package (outputs Windows\build\package\):
+powershell -ExecutionPolicy Bypass -File Windows\build\package-drivers.ps1
 ```
 
 Serial console runs at `1500000` 8N1.
