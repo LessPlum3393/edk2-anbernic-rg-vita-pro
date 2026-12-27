@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+
+#include "rk3576-u-boot.dtsi"
+
+/*
+ * Check TF1 microSD (&sdmmc) first for the FIT payload so MaskROM / SD
+ * recovery images boot cleanly ahead of eMMC (&sdhci).
+ */
+/ {
+	chosen {
+		u-boot,spl-boot-order = &sdmmc, "same-as-spl", &sdhci;
+	};
+};

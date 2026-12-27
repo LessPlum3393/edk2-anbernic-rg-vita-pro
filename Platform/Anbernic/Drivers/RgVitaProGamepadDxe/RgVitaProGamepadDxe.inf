@@ -1,0 +1,67 @@
+## @file
+#  RgVitaProGamepadDxe: Onboard GPIO3 + SARADC gamepad driver for Anbernic RG Vita Pro.
+#
+#  Maps 19 GPIO3 buttons + SARADC HOME/PLAY into UEFI keyboard events and a
+#  toggleable EFI_SIMPLE_POINTER_PROTOCOL mouse cursor, reading optional
+#  overrides from \EFI\Xbox360\config.ini.
+#
+#  Copyright (c) 2026, Anbernic RG Vita Pro EDK2 Port
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = RgVitaProGamepadDxe
+  FILE_GUID                      = a92c174e-41d0-4f1b-82c6-0f42d81e5301
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = RgVitaProGamepadEntry
+
+[Sources]
+  GamepadCore.h
+  GamepadCore.c
+  RgVitaProGamepadDxe.c
+
+[Packages]
+  EmbeddedPkg/EmbeddedPkg.dec
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  Silicon/Rockchip/RockchipPkg.dec
+  Silicon/Rockchip/RK3576/RK3576.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  GpioLib
+  IoLib
+  MemoryAllocationLib
+  PcdLib
+  TimerLib
+  UefiBootManagerLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+
+[Protocols]
+  gEfiDevicePathProtocolGuid            ## PRODUCES
+  gEfiI2cMasterProtocolGuid             ## SOMETIMES_CONSUMES
+  gEfiLoadedImageProtocolGuid           ## CONSUMES
+  gEfiSimpleFileSystemProtocolGuid      ## SOMETIMES_CONSUMES
+  gEfiSimplePointerProtocolGuid         ## PRODUCES
+  gEfiSimpleTextInProtocolGuid          ## PRODUCES
+  gEfiSimpleTextInputExProtocolGuid     ## PRODUCES
+  gRockchipI2cMasterProtocolGuid        ## SOMETIMES_CONSUMES
+
+[FixedPcd]
+  gRK3576TokenSpaceGuid.PcdRk806I2cAddress
+  gRK3576TokenSpaceGuid.PcdRk806I2cBus
+
+[Guids]
+  gEfiConsoleInDeviceGuid               ## PRODUCES
+  gEfiEventExitBootServicesGuid
+  gRockchipEventPlatformBmDevicesConnectedGuid
+
+[Depex]
+  gEfiVariableArchProtocolGuid AND gEfiVariableWriteArchProtocolGuid

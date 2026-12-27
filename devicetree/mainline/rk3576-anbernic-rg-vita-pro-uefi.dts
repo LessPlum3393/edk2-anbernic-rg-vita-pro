@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Anbernic RG Vita Pro: UEFI mainline FDT overlay.
+ *
+ * rk3576-anbernic-rg-vita-pro.dts next to this file is the upstream mainline
+ * Linux device tree unchanged. Any firmware-specific adjustments live here.
+ *
+ * Notice on mainline RG Vita Pro:
+ *   - dsi, panel@0, gpio_backlight, vdd_lcd, i2c0, pcie0, sdhci, sdmmc, sdio,
+ *     saradc, uart6, sai1, es8388, husb311, usbdp_phy and usb_drd0_dwc3 are
+ *     already enabled in the base DTS.
+ *   - Synaptics DSX RMI4 touch controller on I2C0 (0x70, INT GPIO0_PC5 pull-up)
+ *     is kept enabled on I2C0; wait-states/flags for panel/dsi match ForceGOP
+ *     fixups in FdtPlatformDxe (FdtFixupDsiPanel disables dsi/mipidcphy when
+ *     ForceGop=1 and leaves them active when ForceGop=0).
+ *   - Disable GPU by default when running TF-A v2.14 SCMI clocks unless user
+ *     explicitly overrides FDT (same precaution as TaishanPi 3M).
+ */
+
+#include "rk3576-anbernic-rg-vita-pro.dts"
+
+&gpu {
+	status = "disabled";
+};
+
+&tsadc {
+	status = "okay";
+};

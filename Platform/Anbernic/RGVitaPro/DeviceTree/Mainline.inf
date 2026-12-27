@@ -1,0 +1,21 @@
+## @file
+#
+#  Mainline Device Tree Binary for Anbernic RG Vita Pro (RK3576).
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = MainlineDeviceTree
+  FILE_GUID                      = b2f4c7e1-8d3a-4b19-9c25-7a1d4f6e8032
+  MODULE_TYPE                    = USER_DEFINED
+  VERSION_STRING                 = 1.0
+
+[Sources]
+  devicetree/mainline/rk3576-anbernic-rg-vita-pro-uefi.dts
+
+[Packages]
+  MdePkg/MdePkg.dec
+  Silicon/Rockchip/RockchipPkg.dec

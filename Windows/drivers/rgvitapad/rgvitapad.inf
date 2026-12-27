@@ -1,0 +1,80 @@
+;
+; rgvitapad.inf - Anbernic RG Vita Pro onboard gamepad (GPIO3 buttons and
+;                 SARADC HOME / PLAY buttons)
+;
+; Target: Windows on ARM64.  Binds ACPI\RKCP0B70, which the RG Vita Pro
+; firmware (edk2-rk3576) publishes as device GKEY: the 19 GPIO3 buttons and
+; the volume rocker.  vhf.sys, the in-box Virtual HID Framework, is the
+; driver's lower filter and enumerates the HID game pad child, which the
+; in-box HID stack drives.
+;
+; The HOME button (SARADC channel 1) and the PLAY button (SARADC channel 3)
+; are read by this driver, so the firmware does not publish them as ADC
+; keys: the converter has one owner.
+;
+; The 19 GPIO3 buttons are read through the GBTS method of the same ACPI
+; device, because the GPIO3 bank itself belongs to \_SB.GPI3, which the board
+; LEDs use as well.
+;
+; Copyright (c) 2026, Anbernic RG Vita Pro EDK2 Port
+; SPDX-License-Identifier: BSD-2-Clause-Patent
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = HIDClass
+ClassGuid   = {745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Provider    = %ProviderName%
+DriverVer   = ; set by stampinf during build
+CatalogFile = rgvitapad.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+rgvitapad.sys = 1
+
+[Manufacturer]
+%ProviderName% = Standard,NTARM64.10.0...16299
+
+[Standard.NTARM64.10.0...16299]
+%RGPAD.DeviceDesc% = RGPAD_Inst,ACPI\RKCP0B70
+
+[RGPAD_Inst.NT]
+CopyFiles = RGPAD_CopyFiles
+
+[RGPAD_CopyFiles]
+rgvitapad.sys
+
+[RGPAD_Inst.NT.HW]
+AddReg = RGPAD_Inst.NT.HW.AddReg
+
+[RGPAD_Inst.NT.HW.AddReg]
+; vhf.sys under this driver, as the VHF documentation requires.
+HKR,,"LowerFilters",0x00010000,"vhf"
+
+[RGPAD_Inst.NT.Services]
+AddService = rgvitapad,0x00000002,RGPAD_Service
+
+[RGPAD_Service]
+DisplayName   = %RGPAD.SvcDesc%
+ServiceType   = 1 ; SERVICE_KERNEL_DRIVER
+StartType     = 3 ; SERVICE_DEMAND_START
+ErrorControl  = 1 ; SERVICE_ERROR_NORMAL
+ServiceBinary = %13%\rgvitapad.sys
+
+[RGPAD_Inst.NT.Wdf]
+KmdfService = rgvitapad, RGPAD_wdfsect
+
+[RGPAD_wdfsect]
+KmdfLibraryVersion = 1.31
+
+[Strings]
+ProviderName       = "RG Vita Pro"
+DiskName           = "RG Vita Pro Gamepad Installation Disk"
+RGPAD.DeviceDesc   = "Anbernic RG Vita Pro Gamepad"
+RGPAD.SvcDesc      = "Anbernic RG Vita Pro Gamepad Driver"

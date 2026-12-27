@@ -1,0 +1,43 @@
+## @file
+#  RgVitaProInputTest: UEFI diagnostic application for Anbernic RG Vita Pro
+#  touchscreen (AbsolutePointer), gamepad (SimplePointer + SimpleTextIn/Ex),
+#  UsbXbox360Dxe, and VirtualKeyboardDxe.
+#
+#  Copyright (c) 2026, Anbernic RG Vita Pro EDK2 Port
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = RgVitaProInputTest
+  FILE_GUID                      = 7c41d9a2-5b8e-4f03-92a1-6d3c8e9014b7
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = RgVitaProInputTestMain
+
+[Sources]
+  RgVitaProInputTest.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  VirtualKeyboardFeaturePkg/VirtualKeyboardFeaturePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  PrintLib
+  UefiApplicationEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+
+[Protocols]
+  gEfiAbsolutePointerProtocolGuid
+  gEfiDevicePathProtocolGuid
+  gEfiGraphicsOutputProtocolGuid
+  gEfiSimplePointerProtocolGuid
+  gEfiSimpleTextInputExProtocolGuid
+
+[Guids]
+  gEdkiiTouchPanelGuid

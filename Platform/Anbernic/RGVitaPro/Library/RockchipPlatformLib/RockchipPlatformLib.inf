@@ -1,0 +1,53 @@
+## @file
+#
+#  RockchipPlatformLib for the Anbernic RG Vita Pro (RK3576)
+#
+#  Copyright (c) 2021, Rockchip Limited.
+#  Copyright (c) 2023-2025, Mario Balanica <mariobalanica02@gmail.com>
+#  Copyright (c) 2026, Anbernic RG Vita Pro EDK2 Port
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = RockchipPlatformLib
+  FILE_GUID                      = 4d81e6b2-9c3a-47a2-8e15-6b4d2a1c9f08
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = RockchipPlatformLib
+
+[Sources]
+  RockchipPlatformLib.c
+  RgVitaProPrivate.h
+  Td4310DsiPanel.c
+  RgVitaProAudio.c
+  RgVitaProBluetooth.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  Silicon/Rockchip/RockchipPkg.dec
+  Silicon/Rockchip/RK3576/RK3576.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  GpioLib
+  RK806
+  PcdLib
+  Rk3576PwmLib
+  TimerLib
+  UefiBootServicesTableLib
+
+[FixedPcd]
+  gRK3576TokenSpaceGuid.PcdAnalogAudioPreset
+
+[Pcd]
+  gRK3576TokenSpaceGuid.PcdDisplayBrightness
+
+[Protocols]
+  gRockchipDsiPanelProtocolGuid         ## PRODUCES

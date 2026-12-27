@@ -1,0 +1,72 @@
+;
+; syna7500.inf - Synaptics TD4310 touch screen (Anbernic RG Vita Pro)
+;
+; Target: Windows on ARM64.  Binds ACPI\SYNA7500, which the Anbernic RG Vita
+; Pro firmware (edk2-rk3576) publishes under \_SB.I2C0 as device TCH0, with
+; the I2C address the firmware found at boot (0x70, or 0x38 / 0x20).  The
+; driver reads the controller over I2C (rk3xi2c); vhf.sys, the in-box Virtual
+; HID Framework, is its lower filter and enumerates the HID touch screen
+; child, which the in-box HID stack drives.
+;
+; Copyright (c) 2026, Anbernic RG Vita Pro EDK2 Port
+; SPDX-License-Identifier: BSD-2-Clause-Patent
+;
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = HIDClass
+ClassGuid   = {745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Provider    = %ProviderName%
+DriverVer   = ; set by stampinf during build
+CatalogFile = syna7500.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+syna7500.sys = 1
+
+[Manufacturer]
+%ProviderName% = Standard,NTARM64.10.0...16299
+
+[Standard.NTARM64.10.0...16299]
+%SYNA.DeviceDesc% = SYNA_Inst,ACPI\SYNA7500
+
+[SYNA_Inst.NT]
+CopyFiles = SYNA_CopyFiles
+
+[SYNA_CopyFiles]
+syna7500.sys
+
+[SYNA_Inst.NT.HW]
+AddReg = SYNA_Inst.NT.HW.AddReg
+
+[SYNA_Inst.NT.HW.AddReg]
+; vhf.sys under this driver, as the VHF documentation requires.
+HKR,,"LowerFilters",0x00010000,"vhf"
+
+[SYNA_Inst.NT.Services]
+AddService = syna7500,0x00000002,SYNA_Service
+
+[SYNA_Service]
+DisplayName   = %SYNA.SvcDesc%
+ServiceType   = 1 ; SERVICE_KERNEL_DRIVER
+StartType     = 3 ; SERVICE_DEMAND_START
+ErrorControl  = 1 ; SERVICE_ERROR_NORMAL
+ServiceBinary = %13%\syna7500.sys
+
+[SYNA_Inst.NT.Wdf]
+KmdfService = syna7500, SYNA_wdfsect
+
+[SYNA_wdfsect]
+KmdfLibraryVersion = 1.31
+
+[Strings]
+ProviderName       = "RG Vita Pro"
+DiskName           = "Synaptics TD4310 Touch Screen Installation Disk"
+SYNA.DeviceDesc    = "Synaptics TD4310 Touch Screen Controller"
+SYNA.SvcDesc       = "Synaptics TD4310 Touch Screen Driver"

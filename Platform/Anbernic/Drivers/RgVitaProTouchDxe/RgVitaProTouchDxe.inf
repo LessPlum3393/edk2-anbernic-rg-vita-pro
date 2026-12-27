@@ -1,0 +1,50 @@
+## @file
+#  RgVitaProTouchDxe: Synaptics TD4310 RMI4 OS-handoff driver for Anbernic RG Vita Pro.
+#
+#  Configures GPIO0_PC5 pull-up, probes TD4310 on I2C0 (0x70/0x38/0x20), and
+#  patches DSDT TCHP/TCHA at ReadyToBoot for OS drivers without exposing UEFI
+#  pointer or keyboard protocols (controller-only UEFI navigation).
+#
+#  Copyright (c) 2026, Anbernic RG Vita Pro EDK2 Port
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001A
+  BASE_NAME                      = RgVitaProTouchDxe
+  FILE_GUID                      = e6a29c14-7b83-4d21-9f05-1a3c5e7d9042
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = RgVitaProTouchEntry
+
+[Sources]
+  Rmi4Core.h
+  Rmi4Core.c
+  RgVitaProTouchDxe.c
+
+[Packages]
+  EmbeddedPkg/EmbeddedPkg.dec
+  MdePkg/MdePkg.dec
+  Silicon/Rockchip/RockchipPkg.dec
+
+[LibraryClasses]
+  AcpiLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  GpioLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiAcpiSdtProtocolGuid               ## SOMETIMES_CONSUMES
+  gEfiDevicePathProtocolGuid            ## SOMETIMES_CONSUMES
+  gEfiI2cMasterProtocolGuid             ## CONSUMES
+
+[Guids]
+  gEfiEndOfDxeEventGroupGuid
+  gEfiEventReadyToBootGuid
+  gRockchipEventPlatformBmAfterConsoleGuid
+
+[Depex]
+  TRUE

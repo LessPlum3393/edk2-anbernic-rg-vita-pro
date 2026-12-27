@@ -1,0 +1,9 @@
+# Extra sources for the syna7500 driver.
+#
+# path|defines|include-dirs
+#
+# The RMI4 descriptor walk, the finger record parsing and the coordinate
+# scaling are shared with the UEFI touch driver, so that the firmware and
+# the OS read the controller the same way.  RGVITA_WINDOWS selects the
+# ntddk.h type set instead of the firmware's Base.h one.
+Platform/Anbernic/Drivers/RgVitaProTouchDxe/Rmi4Core.c|RGVITA_WINDOWS|Platform/Anbernic/Drivers/RgVitaProTouchDxe
