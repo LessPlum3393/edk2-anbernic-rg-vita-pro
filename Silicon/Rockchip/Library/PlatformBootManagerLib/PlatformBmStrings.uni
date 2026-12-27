@@ -17,7 +17,7 @@
 // touch screen that types keys is present (TouchKeysDxe on the TaishanPi 3M),
 // since a board with a screen may have no keyboard at all.
 #string STR_BOOT_PROMPT        #language en-US "Setup (ESC/F2)   Shell (F1)   Reset to MaskROM (F4)   Continue (Enter)"
-#string STR_BOOT_PROMPT_TOUCH  #language en-US "Setup (ESC/F2, or two fingers)   Shell (F1)   MaskROM (F4)   Continue (Enter, or tap)"
+#string STR_BOOT_PROMPT_TOUCH  #language en-US "Setup (ESC/F2)   Shell (F1)   MaskROM (F4)   Continue (Enter, or tap)"
 
 // The system picker (OsPicker.c).  STR_PICKER_STARTING takes the system's
 // name (%s) and then the seconds (%u), STR_PICKER_GOING_ON the seconds: the
@@ -26,7 +26,7 @@
 #string STR_PICKER_DEFAULT     #language en-US "(default)"
 #string STR_PICKER_WHERE       #language en-US "Change the default in Setup: Boot Settings."
 #string STR_PICKER_KEYS        #language en-US "Up/Down to move, Enter to start, Esc for Setup."
-#string STR_PICKER_KEYS_TOUCH  #language en-US "Up/Down (drag) to move, Enter (tap) to start, Esc (two fingers) for Setup."
+#string STR_PICKER_KEYS_TOUCH  #language en-US "Up/Down (drag) to move, Enter (tap) to start, Esc for Setup."
 #string STR_PICKER_STARTING    #language en-US "Starting %s in %u s."
 #string STR_PICKER_GOING_ON    #language en-US "Going on to the boot menu in %u s."
 #string STR_PICKER_CONTINUE    #language en-US "Continue normal boot"
@@ -53,13 +53,13 @@
  * as in the setup forms; see scripts/gen-zh-hans-font.py.
  */
 #string STR_BOOT_PROMPT        #language zh-Hans "\wide设置\narrow (ESC/F2)   Shell (F1)   \wide重启到\narrow MaskROM (F4)   \wide继续\narrow (Enter)"
-#string STR_BOOT_PROMPT_TOUCH  #language zh-Hans "\wide设置\narrow (ESC/F2 \wide或双指\narrow)   Shell (F1)   MaskROM (F4)   \wide继续\narrow (Enter \wide或轻点\narrow)"
+#string STR_BOOT_PROMPT_TOUCH  #language zh-Hans "\wide设置\narrow (ESC/F2)   Shell (F1)   MaskROM (F4)   \wide继续\narrow (Enter \wide或轻点\narrow)"
 
 #string STR_PICKER_TITLE       #language zh-Hans "\wide选择要启动的系统\narrow"
 #string STR_PICKER_DEFAULT     #language zh-Hans "\wide（默认）\narrow"
 #string STR_PICKER_WHERE       #language zh-Hans "\wide在设置中更改默认项：启动设置。\narrow"
 #string STR_PICKER_KEYS        #language zh-Hans "\wide上下键移动，\narrowEnter \wide启动，\narrowEsc \wide进入设置。\narrow"
-#string STR_PICKER_KEYS_TOUCH  #language zh-Hans "\wide上下键（拖动）移动，\narrowEnter\wide（轻点）启动，\narrowEsc\wide（双指）进入设置。\narrow"
+#string STR_PICKER_KEYS_TOUCH  #language zh-Hans "\wide上下键（拖动）移动，\narrowEnter\wide（轻点）启动，\narrowEsc \wide进入设置。\narrow"
 #string STR_PICKER_STARTING    #language zh-Hans "%s \wide将在\narrow %u \wide秒后启动。\narrow"
 #string STR_PICKER_GOING_ON    #language zh-Hans "%u \wide秒后转到启动菜单。\narrow"
 #string STR_PICKER_CONTINUE    #language zh-Hans "\wide继续常规启动\narrow"

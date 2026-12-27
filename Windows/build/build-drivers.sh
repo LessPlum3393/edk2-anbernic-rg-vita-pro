@@ -84,6 +84,7 @@ build_driver() {
     if [ -f "$list" ]; then
         local line path defs incs def inc
         while IFS= read -r line; do
+            line="${line%$'\r'}"
             case "$line" in
                 ''|'#'*) continue ;;
             esac

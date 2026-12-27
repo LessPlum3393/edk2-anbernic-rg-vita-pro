@@ -54,7 +54,7 @@
 // TaishanPi 3M): what the fingers do goes into the prompt, since a board
 // with a screen may have no keyboard at all.
 //
-#define BOOT_PROMPT_TOUCH  L"Setup (ESC/F2, or two fingers)   Shell (F1)   MaskROM (F4)   Continue (Enter, or tap)"
+#define BOOT_PROMPT_TOUCH  L"Setup (ESC/F2)   Shell (F1)   MaskROM (F4)   Continue (Enter, or tap)"
 
 //
 // The two prompts above are what the serial console gets, through Print (),
